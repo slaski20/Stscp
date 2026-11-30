@@ -1,8 +1,7 @@
 # Stscp
 
-A native, lightweight two-panel SFTP client in the style of WinSCP: your computer on the left, the
-server on the right, with copy and move between them. Built with SwiftUI for macOS 13+; an
-Ubuntu/Linux version (Rust + GTK 4) with the same features.
+A native, lightweight WinSCP-style SFTP client for macOS, built with SwiftUI for macOS 13+; an
+Ubuntu/Linux version (Rust + GTK 4) with the same features. 
 
 ![Stscp main window: local folder on the left, remote server on the right](mac/Resources/stscp.png)
 

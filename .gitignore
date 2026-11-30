@@ -9,4 +9,10 @@ AGENTS.md
 LOCALREADME.md
 run.sh
 scripts/
-Tests/Scripts/
+mac/Tests/Scripts/
+docs/*
+target/
+.build-env/
+*/local.md
+local.md
+*/data

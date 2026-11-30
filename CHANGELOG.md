@@ -1,8 +1,24 @@
 # Changelog
 
-All notable changes to this project are documented here. The format is based on
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
-[Semantic Versioning](https://semver.org/).
+## [Unreleased]
+
+## [0.1.2] - 2026-11-30
+
+### Added
+
+- Explain button for failed connections, operations and transfers: common OpenSSH and scp errors
+  get a built-in cause and fix offline; others can be explained by the chosen model.
+- Smart search (⌘⇧F on macOS, Ctrl+Shift+F on Linux): describe files on the server, such as
+  "files larger than 500 MB changed yesterday". The model fills in search fields, Stscp shows the
+  resulting `find` command and runs it read-only only after you accept it; the matches fill the
+  remote panel, ready to select and drag. `find` searches now also filter by size.
+- AI preview (⇧F3 on macOS, Shift+F3 on Linux): summarize a log (latest errors first), explain a
+  configuration file, or compare the local and remote version of a file in plain words. At most
+  48 KB per file is sent, binary files and private keys are refused, and secret values are hidden.
+- AI exclusion list (Settings > Never send to the AI), e.g. `~/.ssh`, `*.pem`, `.env`, `backup*`:
+  matching files and folders never reach the model. The command bar does not list, find, describe
+  or act on them, AI preview refuses them, smart search will not describe an excluded folder, and
+  Explain hides their paths. `~` patterns use the home folder of the side the file is on.
 
 
 ## [0.1.1] - 2026-11-18

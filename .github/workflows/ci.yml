@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: mac
+
 jobs:
   test:
     runs-on: macos-15

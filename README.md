@@ -1,69 +1,104 @@
 # Stscp
 
-A native, lightweight WinSCP-style SFTP client for macOS, built with SwiftUI. Two panes: a local
-file browser on the left, a remote SFTP browser on the right, with upload/download between them.
+A native, lightweight two-panel SFTP client in the style of WinSCP: your computer on the left, the
+server on the right, with copy and move between them. Built with SwiftUI for macOS 13+; an
+Ubuntu/Linux version (Rust + GTK 4) with the same features.
 
-It's a Swift Package executable (no Xcode project needed), macOS 13+, Swift 6 tools version.
+![Stscp main window: local folder on the left, remote server on the right](mac/Resources/stscp.png)
 
-![Stscp main window: local folder on the left, remote server on the right](Resources/stscp.png)
+## Features
+
+- **Connections** through the system OpenSSH client: keys, ssh-agent or a password kept only in
+  memory, import from `~/.ssh/config`, jump hosts.
+- **Transfers**: F5/F6, drag and drop, parallel transfers, folders as one `tar` stream, verified
+  moves.
+- **Files**: view (F3), edit with upload on save (F4), Quick View, Open Terminal on either side,
+  permissions (chmod) from the right-click menu.
+- **Server trash and Undo**: deletes on the server can be undone, like renames, new folders and permission changes.
+- **File tools**: Compare & Sync folders, batch rename with a preview.
+- **Optional assistant** (Claude or a local Ollama model): tasks in your own words, smart search,
+  AI preview of files and logs, what takes space on the server, duplicates, what happened in the
+  logs at a given time, name suggestions, error explanations. It never runs commands of its own,
+  nothing changes before you approve it, and an exclusion list keeps chosen files away from it.
+
 
 ## Requirements
 
+**macOS**
+
 - macOS 13 Ventura or newer (Apple silicon or Intel).
 - The system OpenSSH client (`ssh`, `scp`), which ships with macOS.
-- SSH key / ssh-agent or password authentication (OpenSSH 8.4+ for passwords; macOS ships a newer one).
-- A remote account with normal shell access.
+
+**Ubuntu / Linux**
+
+- Ubuntu 22.04 or newer, Debian 12 or newer, or another Debian-based distribution with GTK 4.6+
+  (amd64 or arm64).
+- `libgtk-4-1` (4.6+), `openssh-client` (8.4+), `tar` and `glib-networking` (TLS for the optional
+  Claude assistant; preinstalled on Ubuntu desktops). `apt` installs them with the package.
+
+**Both**
+
+- A remote account with normal shell access (SFTP-only accounts are not supported).
 
 ## Installation
 
-1. Download the latest `Stscp-<version>.dmg` from the
-   [Releases](../../releases) page.
+### macOS
+
+1. Download the latest `Stscp-<version>.dmg` from the [Releases](../../releases) page.
 2. Open the DMG and drag **Stscp** into **Applications**.
-3. Launch it.
 
 The app is ad-hoc signed but **not notarized** by Apple, so Gatekeeper blocks the first launch.
-To allow it, either:
+Right-click **Stscp** in Applications → **Open** → **Open** (or **System Settings → Privacy &
+Security → Open Anyway**), or remove the quarantine attribute:
 
-- right-click (or Control-click) **Stscp** in Applications → **Open** → **Open**, or open
-  **System Settings → Privacy & Security** and click **Open Anyway**; or
-- remove the quarantine attribute from Terminal:
+```bash
+xattr -dr com.apple.quarantine /Applications/Stscp.app
+```
 
-  ```bash
-  xattr -dr com.apple.quarantine /Applications/Stscp.app
-  ```
+### Ubuntu / Linux
 
-Saved sites are stored in `~/Library/Application Support/Stscp/sites.json`. They contain host,
-port, user, authentication method, identity-file path and initial remote path, never passwords
-or key contents.
+Download `stscp_<version>_<arch>.deb` from the [Releases](../../releases) page for your
+architecture (`dpkg --print-architecture` shows it: `amd64` for Intel/AMD, `arm64` for ARM, e.g.
+Ubuntu in a VM on an Apple silicon Mac) and install it with `apt`, which also pulls in the
+dependencies:
 
-### Password authentication
+```bash
+sudo apt install ./stscp_0.1.2_amd64.deb     # or ..._arm64.deb
+```
 
-Choose **Password** as the method in the Site Manager and type the password before connecting.
-The password is kept only in Stscp's memory until you quit the app, so reconnecting to the same
-site during one session does not ask again. It is never written to `sites.json`, the Keychain or
-any other file. A rejected password is forgotten immediately.
+It installs `/usr/bin/stscp`, a desktop entry (Stscp in the applications menu) and the icon. Saved
+sites are kept in `~/.config/stscp/sites.json`; to move sites from a Mac, copy its `sites.json`
+there (identity-file paths may need editing).
 
-## How it talks SFTP
+## Building from source
 
-There's no embedded SSH library. Stscp shells out to the system's OpenSSH client (`ssh`,
-`scp`) via `Process`:
+The two builds live side by side: `mac/` (SwiftUI) and `linux/` (Rust + GTK 4). `./run.sh` in the
+repository root builds and launches the one for the current system.
 
-- **Connect** starts a background `ssh -M` "control master" connection for the site, authenticated
-  once. Key sites use SSH keys / ssh-agent with `BatchMode=yes`, so ssh never prompts. Password
-  sites let ssh ask for the password through `SSH_ASKPASS`: a tiny helper script (containing no
-  secret) prints it from an environment variable, so the password never appears in the command
-  line visible through `ps`.
-- Every subsequent operation (listing, mkdir, rm, mv, stat, upload, download) reuses that same
-  authenticated connection via `-o ControlPath=...`, so there's no per-action reconnect cost.
-- Directory listings are produced by running `ls -la` on the remote host and parsing the classic
-  Unix long-listing format.
-- Uploads/downloads run through `scp`. Since `scp`/`sftp` only show their progress meter when
-  attached to a real terminal (not when piped from `Process`), Stscp approximates progress by
-  polling the destination file's size every ~0.5s while the transfer is in flight.
+### macOS
 
-**Implication:** the remote account needs normal shell access (used for
-`ls`/`mkdir`/`rm`/`mv`/`stat`). SFTP-chroot-only accounts (no shell) and multi-step logins such as
-one-time codes are not supported in this version.
+`mac/` is a Swift Package executable (no Xcode project), Swift 6 tools, no external dependencies.
+You need Xcode or the Command Line Tools (`xcode-select --install`). Run the commands in `mac/`:
+
+| Command | Result |
+|---|---|
+| `./run.sh` | build and launch |
+| `swift build` / `swift build -c release` | build with SwiftPM |
+| `scripts/build-app.sh` | `mac/build/Stscp.app` |
+| `scripts/build-dmg.sh` | an ad-hoc signed DMG in `mac/build/` (not notarized) |
+| `swift test`, `bash Tests/Scripts/test-launcher.sh` | regression tests |
+
+### Ubuntu / Linux
+
+`linux/` is a Cargo project (Rust 1.80+, GTK 4.6+). Install the toolchain and the GTK
+development files, then build and test it:
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+sudo apt install build-essential libgtk-4-dev pkg-config
+cd linux && cargo build --release      # binary: linux/target/release/stscp
+cargo test                             # regression tests (SSH stubbed, no server needed)
+```
 
 ## Security
 

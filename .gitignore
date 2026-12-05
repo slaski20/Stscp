@@ -11,6 +11,10 @@ run.sh
 macos/Tests/Scripts/
 docs/*
 idea.md
+target/
+.build-env/
+local.md
+*/local.md
 # Scripts: only the ones needed to build and package are tracked.
 **/scripts/*
 !macos/scripts/build-app.sh

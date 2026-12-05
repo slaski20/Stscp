@@ -82,6 +82,8 @@ stscp_prepare_link_libs() {
     local root="$STSCP_BUILD_ENV/sysroot-$arch"
     local libdir="$root/lib"
     if [ -f "$libdir/.complete" ]; then
+        # Links are absolute: refresh them in case the project folder moved since the download.
+        stscp_link_sysroot_libs "$root" "$libdir"
         echo "$libdir"
         return
     fi
@@ -104,14 +106,19 @@ stscp_prepare_link_libs() {
             stscp_die "cannot download $package"
         dpkg -x "$root/debs/$(basename "$filename")" "$root/root"
     done
-    local library name
+    stscp_link_sysroot_libs "$root" "$libdir"
+    touch "$libdir/.complete"
+    echo "$libdir"
+}
+
+# Points `libdir/lib<name>.so` at the libraries unpacked in `root/root`.
+stscp_link_sysroot_libs() {
+    local root="$1" libdir="$2" library name
     while IFS= read -r library; do
         name="$(basename "$library")"
         # libgtk-4.so.1.600.9 -> libgtk-4.so
-        ln -sf "$library" "$libdir/${name%%.so.*}.so"
+        ln -sfn "$library" "$libdir/${name%%.so.*}.so"
     done < <(find "$root/root" -name 'lib*.so.*' -type f)
-    touch "$libdir/.complete"
-    echo "$libdir"
 }
 
 # pkg-config files that point the GTK bindings at `libdir` (versions from Ubuntu 22.04).

@@ -192,6 +192,7 @@ struct ModelRegressionTests {
         await model.connect(to: profile())
         // One at a time, so the second transfer is still waiting when the server changes.
         let queue = TransferQueue(maxConcurrent: 1)
+        queue.verifyTransfers = false // about servers, not checksums; the stub has no sha256sum
         await stub.blockNextTransfer()
         for name in ["one", "two"] {
             queue.enqueueUpload(session: model.session,
@@ -483,6 +484,7 @@ struct ReviewRegressionTests {
         let file = folder.appendingPathComponent("keep.txt")
         try Data("content".utf8).write(to: file)
         let queue = TransferQueue()
+        queue.verifyTransfers = false // checks the size test that guards moves
         // The stub's `stat` reply is not a number, so the remote size cannot be confirmed.
         queue.enqueueUpload(session: model.session, localURL: file, remotePath: "/home/test/keep.txt",
                             isDirectory: false, moveSource: true, completion: {})
@@ -504,6 +506,7 @@ struct ReviewRegressionTests {
         let local = folder.appendingPathComponent("data.bin")
         try Data("1234".utf8).write(to: local) // stands in for what scp wrote
         let queue = TransferQueue()
+        queue.verifyTransfers = false // checks the size test that guards moves
         queue.enqueueDownload(session: model.session, remotePath: "/home/test/data.bin", localURL: local,
                               remoteSize: 4, isDirectory: false, moveSource: true, completion: {})
         await waitUntilFinished(queue)
@@ -798,6 +801,7 @@ struct ParallelTransferRegressionTests {
         let session = SSHSession(run: { await probe.run($0, $1) })
         try await session.connect(profile())
         let queue = TransferQueue(maxConcurrent: 3)
+        queue.verifyTransfers = false // about the limit, not checksums; the probe has no sha256sum
         for index in 0..<5 {
             queue.enqueueDownload(session: session, remotePath: "/home/test/\(index)",
                                   localURL: URL(fileURLWithPath: "/nonexistent/\(index)"),

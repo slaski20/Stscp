@@ -8,6 +8,13 @@ build/
 AGENTS.md
 LOCALREADME.md
 run.sh
-scripts/
 macos/Tests/Scripts/
 docs/*
+idea.md
+# Scripts: only the ones needed to build and package are tracked.
+**/scripts/*
+!macos/scripts/build-app.sh
+!macos/scripts/build-dmg.sh
+!linux/scripts/build-app.sh
+!linux/scripts/build-deb.sh
+!linux/scripts/lib/

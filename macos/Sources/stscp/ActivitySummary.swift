@@ -170,13 +170,14 @@ enum ActivitySummary {
     }
 
     private static func journalLine(_ journal: [OperationJournal.Entry]) -> String? {
-        var (trashed, renames, folders, modes) = (0, 0, 0, 0)
+        var (trashed, renames, folders, modes, replaced) = (0, 0, 0, 0, 0)
         for operation in journal.flatMap(\.operations) {
             switch operation {
             case .trash(let items): trashed += items.count
             case .rename: renames += 1
             case .createFolder: folders += 1
             case .changeMode(let changes): modes += changes.count
+            case .overwrite: replaced += 1
             }
         }
         var parts: [String] = []
@@ -184,6 +185,7 @@ enum ActivitySummary {
         if renames > 0 { parts.append(plural(renames, "rename", "renames")) }
         if folders > 0 { parts.append(plural(folders, "new folder", "new folders")) }
         if modes > 0 { parts.append(plural(modes, "permission change", "permission changes")) }
+        if replaced > 0 { parts.append("\(plural(replaced, "file", "files")) replaced (old versions kept)") }
         return parts.isEmpty ? nil : "Server changes: \(parts.joined(separator: ", "))."
     }
 

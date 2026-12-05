@@ -80,7 +80,7 @@ enum FileVersions {
     static func savedTime(_ name: String) -> String {
         let chars = Array(name)
         guard chars.count >= 15, chars[8] == "-",
-              (chars[0..<8] + chars[9..<15]).allSatisfy(\.isASCIIDigit) else { return name }
+              (chars[0..<8] + chars[9..<15]).allSatisfy({ $0.isASCII && $0.isNumber }) else { return name }
         let s = { (from: Int, to: Int) in String(chars[from..<to]) }
         return "\(s(0, 4))-\(s(4, 6))-\(s(6, 8)) \(s(9, 11)):\(s(11, 13)):\(s(13, 15))"
     }

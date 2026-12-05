@@ -5,6 +5,47 @@ All notable changes to this project are documented here. The format is based on
 [Semantic Versioning](https://semver.org/).
 
 
+## [Unreleased]
+
+## [0.2.0] - 2026-12-05
+
+### Added
+
+- AI assistant (Claude or Ollama):
+  - command bar (⌘K);
+  - smart search (⌘⇧F);
+  - AI preview: summarize, explain, compare, review (⇧F3);
+  - error explanations;
+  - cleanup plans and duplicates;
+  - logs from a time window;
+  - name suggestions;
+  - activity summary;
+  - Never send to the AI list.
+- Safety on the server:
+  - trash instead of `rm`;
+  - Undo for every change;
+  - old versions of replaced files (⌘⇧V);
+  - SHA-256 check after every transfer.
+- File tools:
+  - Compare & Sync (⌘⇧C);
+  - batch rename (⇧F2);
+  - Quick View (⌘Y);
+  - edit with upload on save (F4);
+  - permissions (chmod);
+  - `~/.ssh/config` import;
+  - ProxyJump.
+- Several servers:
+  - tabs (⌘T);
+  - copy from server to server (⌘⇧X);
+  - send to several servers at once (⌘⇧U);
+  - list of all commands (⌘⇧P).
+- Interface and transfers:
+  - lighter window;
+  - keyboard selection;
+  - choice of terminal app;
+  - faster transfers (AES-GCM, larger SFTP buffers).
+
+
 ## [0.1.1] - 2026-11-18
 
 ### Added

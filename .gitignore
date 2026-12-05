@@ -9,4 +9,5 @@ AGENTS.md
 LOCALREADME.md
 run.sh
 scripts/
-Tests/Scripts/
+macos/Tests/Scripts/
+docs/*

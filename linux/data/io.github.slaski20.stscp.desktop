@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=stscp
+GenericName=SFTP Client
+Comment=Two-pane SFTP client using the system OpenSSH client
+Exec=stscp
+Icon=io.github.slaski20.stscp
+Terminal=false
+Categories=Network;FileTransfer;GTK;
+Keywords=sftp;scp;ssh;ftp;transfer;remote;
+StartupNotify=true
+StartupWMClass=io.github.slaski20.stscp
+Actions=new-window;
+
+[Desktop Action new-window]
+Name=New Window
+Exec=stscp
